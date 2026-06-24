@@ -96,7 +96,10 @@ useNuiEvent("Notify", (payload) => {
             class="relative shrink-0 rounded-md flex items-center justify-center notification-icon"
             :style="{ width: 'var(--icon-size)', height: 'var(--icon-size)' }"
           >
-            <img :src="`./icons/${toast.theme.icon.image}.png`" class="size-full" />
+            <img
+              :src="`./icons/${toast.theme.icon.image}.png`"
+              class="size-full"
+            />
           </div>
           <div>
             <h1

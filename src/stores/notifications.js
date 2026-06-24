@@ -25,7 +25,14 @@ const POSITIONS = [
  * automaticamente após o `timeout`.
  * @param {{ title?: string, text?: string, theme?: object, timeout?: number, position?: string, progress?: string }} options
  */
-export function notify({ title, text, theme, timeout, position, progress } = {}) {
+export function notify({
+  title,
+  text,
+  theme,
+  timeout,
+  position,
+  progress,
+} = {}) {
   const toast = {
     title,
     text,
