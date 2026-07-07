@@ -1,9 +1,26 @@
 <script setup>
 import { useNuiEvent } from "@composables/useNuiEvent";
 import { toasts, notify } from "@stores/notifications";
+import Lock from "@icons/Lock.vue";
+import Unlock from "@icons/Unlock.vue";
 
 // Circunferência do círculo de progresso (r = 7).
 const circumference = 2 * Math.PI * 7;
+const vehicleTheme = {
+  background: "linear-gradient(90deg,#332413ec,#07090bec)",
+  border: "#fda84f",
+  icon: {
+    image: "vehicle",
+    size: 24,
+  },
+  title: "#fda84f",
+  text: "#ffffff80",
+  bold: "#ffffff",
+  progress: {
+    background: "#ffffff40",
+    color: "#fda84f",
+  },
+};
 
 const positions = [
   "middle-left",
@@ -51,6 +68,50 @@ useNuiEvent("Notify", (payload) => {
     progress: Progress,
   });
 });
+
+let vehicleTimeout = null;
+
+useNuiEvent("Vehicle", (state) => {
+  if (state !== "locked" && state !== "unlocked") return;
+
+  const index = toasts.findIndex(
+    toast =>
+      toast.id === "vehicle-locked" ||
+      toast.id === "vehicle-unlocked"
+  );
+
+  if (index !== -1) {
+    toasts.splice(index, 1);
+
+    if (vehicleTimeout) {
+      clearTimeout(vehicleTimeout);
+      vehicleTimeout = null;
+    }
+  }
+
+  const toast = {
+    id: `vehicle-${state}`,
+    title: "",
+    text: "",
+    theme: vehicleTheme,
+    position: "bottom-center",
+    progress: "bar",
+    timeout: 5000,
+    removing: false,
+    removingClass: ""
+  };
+
+  toasts.push(toast);
+
+  vehicleTimeout = setTimeout(() => {
+    const index = toasts.findIndex(t => t.id === toast.id);
+
+    if (index !== -1)
+      toasts.splice(index, 1);
+
+    vehicleTimeout = null;
+  }, toast.timeout);
+});
 </script>
 
 <template>
@@ -61,14 +122,14 @@ useNuiEvent("Notify", (payload) => {
       :name="position"
       tag="ul"
       :class="[
-        'absolute size-full flex flex-col gap-4 z-[999] p-6',
+        'absolute size-full flex flex-col gap-4 z-[999] py-6',
         justifyClass(position),
       ]"
     >
       <li
         v-for="toast in toasts.filter((t) => t.position === position)"
         :key="toast.id"
-        class="flex flex-col w-full overflow-hidden"
+        class="flex flex-col w-full px-6"
         :class="alignClass(position)"
         :style="{
           '--background': toast.theme.background,
@@ -84,7 +145,43 @@ useNuiEvent("Notify", (payload) => {
         }"
       >
         <div
-          class="relative overflow-hidden max-w-96 flex items-start gap-4 px-6 py-5 rounded-md border-solid"
+          v-if="
+            toast.id === 'vehicle-locked' ||
+            toast.id === 'vehicle-unlocked'
+          "
+          class="relative w-60 pb-2 [filter:drop-shadow(0_0_0.0625rem_rgb(0_0_0/0.5))_drop-shadow(0_0_0.125rem_rgb(0_0_0/0.5))_drop-shadow(0_0_0.275rem_rgb(0_0_0/0.25))]"
+        >
+          <div class="relative w-full flex items-center gap-2">
+            <div
+              class="flex-1 h-1 bg-gradient-to-l"
+              :class="toast.id === 'vehicle-locked'
+                ? 'from-red-500'
+                : 'from-green-500'
+              "
+            />
+
+            <Lock v-if="toast.id === 'vehicle-locked'" class="size-6 text-red-500" />
+            <Unlock v-else class="size-6 text-green-500" />
+
+            <div
+              class="flex-1 h-1 bg-gradient-to-r"
+              :class="toast.id === 'vehicle-locked'
+                ? 'from-red-500'
+                : 'from-green-500'
+              "
+            />
+          </div>
+
+          <p
+            class="relative text-center font-semibold [filter:drop-shadow(0.0625rem_0.0625rem_0.0625rem_rgb(0_0_0/0.15))_drop-shadow(-0.0625rem_0.0625rem_0.0625rem_rgb(0_0_0/0.15))_drop-shadow(-0.0625rem_-0.0625rem_0.0625rem_rgb(0_0_0/0.15))_drop-shadow(0.0625rem_0.0625rem_0.0625rem_rgb(0_0_0/0.15))]"
+          >
+            Veículo
+            {{ toast.id === "vehicle-locked" ? "trancado" : "destrancado" }}
+          </p>
+        </div>
+        <div
+          v-else
+          class="relative overflow-hidden max-w-96 flex gap-4 px-6 py-5 rounded-md border-solid"
           :class="{ 'pb-6': toast.progress == 'bar' }"
           :style="{
             background: 'var(--background)',
@@ -93,12 +190,12 @@ useNuiEvent("Notify", (payload) => {
           }"
         >
           <div
-            class="relative shrink-0 rounded-md flex items-center justify-center notification-icon"
+            class="relative rounded-md flex items-center justify-center notification-icon"
             :style="{ width: 'var(--icon-size)', height: 'var(--icon-size)' }"
           >
             <img
-              :src="`./icons/${toast.theme.icon.image}.png`"
-              class="size-full"
+              :src="`./icons/${toast.theme.icon.image}.webp`"
+              class="size-full object-contain object-center"
             />
           </div>
           <div>
@@ -111,7 +208,7 @@ useNuiEvent("Notify", (payload) => {
             </h1>
             <p
               v-if="toast.text"
-              class="text-xs text-[var(--text)] [&>b]:text-[var(--bold)]"
+              class="text-xs text-[var(--text)] [&>b]:text-[var(--bold)] [&>b]:font-bold"
               v-html="toast.text"
             ></p>
           </div>
