@@ -36,23 +36,22 @@ if (import.meta.env.DEV && isBrowser()) {
   // 2) Presets de tema, um por ícone de public/icons (cor + image). O store
   // aplica os defaults amarelos quando o campo vem undefined.
   const ICON_COLORS = {
-    alert: "#fbbf24",
     amarelo: "#fda84f",
-    announcement: "#818cf8",
+    anuncio: "#818cf8",
     backpack: "#ec4899",
-    blood: "#dc2626",
+    sangue: "#dc2626",
     default: "#fda84f",
-    error: "#f87171",
-    food: "#f59e0b",
+    vermelho: "#f87171",
+    fome: "#f59e0b",
     hospital: "#ef4444",
     info: "#38bdf8",
     mechanic: "#eab308",
-    money: "#34d399",
+    dollar: "#34d399",
     phone: "#22c55e",
-    police: "#3b82f6",
+    policia: "#3b82f6",
     server: "#a78bfa",
-    success: "#34d399",
-    water: "#22d3ee",
+    verde: "#34d399",
+    sede: "#22d3ee",
   };
 
   const makeTheme = (image, color) => ({
