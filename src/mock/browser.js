@@ -1,20 +1,78 @@
 /**
  * Mock de ambiente NUI (FiveM) para rodar no navegador durante o dev.
  *
- * Fora do jogo o client nunca dispara os `SendNUIMessage` e não há cena de
- * fundo. Esta NUI só consome o evento `Notify` (sem callbacks de `fetch`),
- * então o mock só precisa: pôr favicon + fundo e injetar toasts de exemplo
- * via `postMessage`. Todo o corpo fica atrás de `import.meta.env.DEV &&
- * isBrowser()` → em produção (`vite build`) vira código morto e some do
- * bundle, e dentro do CEF do FiveM não ativa.
+ * Simula o resource, callbacks NUI, mensagens do client e a cena atrás da UI.
+ * O gate duplo mantém este módulo fora do bundle de produção e do CEF do jogo.
  */
 import isBrowser from "@utils/isBrowser";
 
 if (import.meta.env.DEV && isBrowser()) {
-  const BACKGROUND_URL = "https://cdn.atmus.dev.br/background.jpg";
+  const RESOURCE = "notify";
+  const THEME_URL = "https://cdn.atmus.dev.br/theme.json";
+  const BACKGROUND_URL = "https://cdn.atmus.dev.br/background-blur.jpg";
   const FAVICON_URL = "https://cdn.atmus.dev.br/favicon.png";
 
-  // 1) Favicon + fundo (simula a cena do jogo atrás da NUI transparente).
+  // 1) Stub do resource usado por fetchNui/registerCallTheme.
+  if (typeof window.GetParentResourceName !== "function") {
+    window.GetParentResourceName = () => RESOURCE;
+  }
+
+  // 2) Intercepta os callbacks feitos por fetchNui.
+  const realFetch = window.fetch.bind(window);
+  let themeCache = null;
+
+  const getTheme = async () => {
+    if (themeCache) return themeCache;
+
+    try {
+      const response = await realFetch(THEME_URL);
+      themeCache = await response.json();
+    } catch (error) {
+      console.warn("[mock] falha ao buscar theme.json, usando defaults", error);
+      themeCache = {};
+    }
+
+    return themeCache;
+  };
+
+  const callbacks = {
+    Theme: () => getTheme(),
+    Waypoint: (body) => {
+      console.log("[mock] Waypoint", body);
+      return {};
+    },
+    Phone: (body) => {
+      console.log("[mock] Phone", body);
+      return {};
+    },
+    Close: (body) => {
+      console.log("[mock] Close", body);
+      return {};
+    },
+  };
+
+  window.fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : (input?.url ?? "");
+    const match = /^https?:\/\/(?:notify|vrp|nui-fallback)\/(.+)$/.exec(url);
+    if (!match) return realFetch(input, init);
+
+    const method = match[1];
+    let body = {};
+    try {
+      if (init?.body) body = JSON.parse(init.body);
+    } catch {
+      // Corpo não-JSON: mantém o objeto vazio.
+    }
+
+    const handler = callbacks[method];
+    const data = handler ? await handler(body) : {};
+    return new Response(JSON.stringify(data ?? {}), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  };
+
+  // 3) Simula a cena do jogo e o favicon padrão do projeto.
   const applyAssets = () => {
     let icon = document.querySelector("link[rel~='icon']");
     if (!icon) {
@@ -24,17 +82,17 @@ if (import.meta.env.DEV && isBrowser()) {
     }
     icon.href = FAVICON_URL;
 
-    const s = document.body.style;
-    s.backgroundImage = `url("${BACKGROUND_URL}")`;
-    s.backgroundSize = "cover";
-    s.backgroundPosition = "center";
-    s.backgroundRepeat = "no-repeat";
+    const style = document.body.style;
+    style.backgroundImage = `url("${BACKGROUND_URL}")`;
+    style.backgroundSize = "cover";
+    style.backgroundPosition = "center";
+    style.backgroundRepeat = "no-repeat";
   };
+
   if (document.body) applyAssets();
   else document.addEventListener("DOMContentLoaded", applyAssets);
 
-  // 2) Presets de tema, um por ícone de public/icons (cor + image). O store
-  // aplica os defaults amarelos quando o campo vem undefined.
+  // 4) Helpers equivalentes aos SendNUIMessage enviados pelo client.
   const ICON_COLORS = {
     amarelo: "#fda84f",
     anuncio: "#818cf8",
@@ -54,78 +112,94 @@ if (import.meta.env.DEV && isBrowser()) {
     sede: "#22d3ee",
   };
 
-  const makeTheme = (image, color) => ({
-    border: color,
-    title: color,
-    icon: { image },
-    progress: { color },
-  });
-
-  const THEMES = Object.fromEntries(
+  const themes = Object.fromEntries(
     Object.entries(ICON_COLORS).map(([image, color]) => [
       image,
-      makeTheme(image, color),
+      {
+        border: color,
+        title: color,
+        icon: { image },
+        progress: { color },
+      },
     ]),
   );
 
-  // 3) Helpers para testar QUALQUER notificação pelo console (window.nui).
   const send = (Action, Payload) =>
     window.postMessage({ Action, Payload }, "*");
 
   const notify = (theme, Title, Message, extra = {}) =>
-    send("Notify", { Theme: THEMES[theme] ?? theme, Title, Message, ...extra });
+    send("Notify", {
+      Theme: themes[theme] ?? theme,
+      Title,
+      Message,
+      ...extra,
+    });
+
+  let nextCallCode = 31;
+  const call = (payload = {}) =>
+    send("Call", {
+      Code: payload.Code ?? payload.code ?? `10-${nextCallCode++}`,
+      Title: payload.Title ?? payload.title ?? "Roubo em andamento",
+      Street: payload.Street ?? payload.street ?? "Av. Vespucci, Downtown",
+      X: payload.X ?? payload.x ?? 215.7,
+      Y: payload.Y ?? payload.y ?? -810.2,
+      Name: payload.Name ?? payload.name,
+      Vehicle: payload.Vehicle ?? payload.vehicle,
+      Phone: payload.Phone ?? payload.phone,
+      Total: payload.Total ?? payload.total ?? 5,
+    });
 
   window.nui = {
     send,
     notify,
-    // Dispara um toast cru, passando o Payload inteiro do evento Notify.
     raw: (Payload) => send("Notify", Payload),
+    vehicle: (state) => send("Vehicle", state),
+    call,
+    openCalls: () => send("OpenCalls"),
   };
 
-  // Todas as posições suportadas pelo App.vue.
-  const POSITIONS = [
-    "top-left",
-    "top-center",
-    "top-right",
-    "middle-left",
-    "middle-right",
-    "bottom-left",
-    "bottom-center",
-    "bottom-right",
-  ];
-
   const seed = () => {
-    // Um toast por ícone, distribuído ciclicamente pelas 8 posições e
-    // alternando barra/círculo de progresso. Timer alto pra todos ficarem
-    // visíveis ao mesmo tempo.
-    Object.keys(ICON_COLORS).forEach((icon, i) => {
-      notify(icon, icon, `Toast de exemplo: <b>${icon}</b>.`, {
-        Position: POSITIONS[i % POSITIONS.length],
-        Progress: i % 2 === 0 ? "bar" : "circle",
-        Timer: 60000,
-      });
+    notify("verde", "Sucesso", "Mock do <b>notify</b> carregado.", {
+      Position: "top-right",
+      Progress: "bar",
+      Timer: 10000,
     });
-
-    // Exemplo de ícone grande (36px).
-    notify("police", "Ícone 48px", "size convertido pra rem.", {
-      Position: "top-center",
-      Theme: { ...THEMES.police, icon: { ...THEMES.police.icon, size: 48 } },
+    notify("info", "Informação", "Notificação com progresso circular.", {
+      Position: "middle-left",
       Progress: "circle",
-      Timer: 60000,
+      Timer: 10000,
+    });
+    send("Vehicle", "locked");
+
+    call({
+      code: "10-31",
+      title: "Roubo à mão armada",
+      street: "Legion Square",
+      name: "Carlos Pereira",
+      vehicle: "Sultan RS preto",
+      phone: "555-0142",
+    });
+    call({
+      code: "10-50",
+      title: "Acidente de trânsito",
+      street: "Del Perro Freeway",
+      name: "Ana Souza",
     });
 
     console.log(
       [
         "%c[mock] Helpers de teste (window.nui):",
-        "  nui.notify('verde', 'Título', 'Mensagem')                  // toast verde",
-        "  nui.notify('vermelho', 'Erro', 'Algo deu errado')          // toast vermelho",
-        "  nui.notify('amarelo', 'Aviso', 'Atenção', {Position:'top-center'})",
-        "  nui.raw({ Title:'X', Message:'Y', Position:'top-left', Progress:'circle', Timer:6000 })",
+        "  nui.notify('verde', 'Título', 'Mensagem')                  // toast",
+        "  nui.raw({ Title:'X', Message:'Y', Position:'top-left' })   // payload cru",
+        "  nui.vehicle('locked')                                      // veículo",
+        "  nui.call({ title, street, name, phone })                   // chamado",
+        "  nui.openCalls()                                             // abre chamados",
+        "  nui.send('Evento', { chave: 'valor' })                     // evento cru",
       ].join("\n"),
       "font-weight:bold",
     );
   };
 
-  // Espera o mount/listeners (useNuiEvent registra no onMounted).
+  // Aguarda o mount e o registro dos listeners useNuiEvent.
   setTimeout(seed, 50);
 }

@@ -3,6 +3,7 @@ import { useNuiEvent } from "@composables/useNuiEvent";
 import { toasts, notify } from "@stores/notifications";
 import Lock from "@icons/Lock.vue";
 import Unlock from "@icons/Unlock.vue";
+import CallNotifications from "@components/CallNotifications.vue";
 
 // Circunferência do círculo de progresso (r = 7).
 const circumference = 2 * Math.PI * 7;
@@ -116,6 +117,7 @@ useNuiEvent("Vehicle", (state) => {
 
 <template>
   <div class="size-full flex items-center justify-center">
+    <CallNotifications />
     <TransitionGroup
       v-for="position in positions"
       :key="position"
