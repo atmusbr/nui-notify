@@ -82,7 +82,7 @@ defineProps({ toast: { type: Object, required: true } });
     >
       <button
         class="flex flex-1 items-center justify-center bg-black/20"
-        @click="callSettings.waypoint(toast.x, toast.y)"
+        @click="callSettings.waypoint(toast.coords)"
       >
         <LocationIcon class="size-5" />
       </button>

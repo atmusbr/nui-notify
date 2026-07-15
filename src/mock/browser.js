@@ -138,15 +138,14 @@ if (import.meta.env.DEV && isBrowser()) {
   let nextCallCode = 31;
   const call = (payload = {}) =>
     send("Call", {
-      Code: payload.Code ?? payload.code ?? `10-${nextCallCode++}`,
-      Title: payload.Title ?? payload.title ?? "Roubo em andamento",
-      Street: payload.Street ?? payload.street ?? "Av. Vespucci, Downtown",
-      X: payload.X ?? payload.x ?? 215.7,
-      Y: payload.Y ?? payload.y ?? -810.2,
-      Name: payload.Name ?? payload.name,
-      Vehicle: payload.Vehicle ?? payload.vehicle,
-      Phone: payload.Phone ?? payload.phone,
-      Total: payload.Total ?? payload.total ?? 5,
+      Code: payload.Code ?? `10-${nextCallCode++}`,
+      Title: payload.Title ?? "Roubo em andamento",
+      Street: payload.Street ?? "Av. Vespucci, Downtown",
+      Coords: payload.Coords ?? { x: 215.7, y: -810.2 },
+      Name: payload.Name,
+      Vehicle: payload.Vehicle,
+      Phone: payload.Phone,
+      Total: payload.Total ?? 5,
     });
 
   window.nui = {
@@ -172,18 +171,18 @@ if (import.meta.env.DEV && isBrowser()) {
     send("Vehicle", "locked");
 
     call({
-      code: "10-31",
-      title: "Roubo à mão armada",
-      street: "Legion Square",
-      name: "Carlos Pereira",
-      vehicle: "Sultan RS preto",
-      phone: "555-0142",
+      Code: "10-31",
+      Title: "Roubo à mão armada",
+      Street: "Legion Square",
+      Name: "Carlos Pereira",
+      Vehicle: "Sultan RS preto",
+      Phone: "555-0142",
     });
     call({
-      code: "10-50",
-      title: "Acidente de trânsito",
-      street: "Del Perro Freeway",
-      name: "Ana Souza",
+      Code: "10-50",
+      Title: "Acidente de trânsito",
+      Street: "Del Perro Freeway",
+      Name: "Ana Souza",
     });
 
     console.log(
@@ -192,8 +191,8 @@ if (import.meta.env.DEV && isBrowser()) {
         "  nui.notify('verde', 'Título', 'Mensagem')                  // toast",
         "  nui.raw({ Title:'X', Message:'Y', Position:'top-left' })   // payload cru",
         "  nui.vehicle('locked')                                      // veículo",
-        "  nui.call({ title, street, name, phone })                   // chamado",
-        "  nui.openCalls()                                             // abre chamados",
+        "  nui.call({ Title:'', Street:'', Name:'', Phone:'' })       // chamado",
+        "  nui.openCalls()                                            // abre chamados",
         "  nui.send('Evento', { chave: 'valor' })                     // evento cru",
       ].join("\n"),
       "font-weight:bold",

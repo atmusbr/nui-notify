@@ -26,7 +26,7 @@ const styles = computed(() =>
 
 export const callSettings = Object.assign(state, {
   styles,
-  create({ tag, title, username, vehicle, location, phone, x, y, timeout }) {
+  create({ tag, title, username, vehicle, location, phone, coords, timeout }) {
     const now = new Date();
     const call = {
       tag,
@@ -35,8 +35,7 @@ export const callSettings = Object.assign(state, {
       vehicle,
       location,
       phone,
-      x,
-      y,
+      coords,
       time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
       timeout: (timeout ?? 10000) + 50,
       id: state.id++,
@@ -53,12 +52,12 @@ export const callSettings = Object.assign(state, {
       }, (timeout ?? 10000) + 100);
     }
   },
-  waypoint(x, y) {
-    fetchNui("Waypoint", { x, y });
+  waypoint(coords) {
+    fetchNui("Waypoint", { Coords: coords });
     state.display = false;
   },
   phone(phone) {
-    fetchNui("Phone", { phone });
+    fetchNui("Phone", { Phone: phone });
     state.display = false;
   },
   close() {

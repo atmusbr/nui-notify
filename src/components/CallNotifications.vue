@@ -6,23 +6,19 @@ import registerCallTheme from "@utils/registerCallTheme";
 import CallItem from "@components/CallItem.vue";
 
 useNuiEvent("Call", (payload) => {
-  // Formato atual: Payload é um objeto com campos em PascalCase, igual ao
-  // evento Notify. O array antigo continua aceito durante a migração.
-  const legacy = Array.isArray(payload);
-  const call = legacy ? payload[0] : (payload?.Call ?? payload);
-  const total = legacy ? payload[1] : (payload?.Total ?? payload?.total);
+  const call = payload?.Call;
+  const total = payload?.Total;
   if (!call || typeof call !== "object") return;
 
   if (Number.isFinite(total) && total > 0) callSettings.total = total;
   callSettings.create({
-    tag: call.Code ?? call.code,
-    title: call.Title ?? call.title,
-    location: call.Street ?? call.street,
-    username: call.Name ?? call.name,
-    vehicle: call.Vehicle ?? call.vehicle,
-    phone: call.Phone ?? call.phone,
-    x: call.X ?? call.x,
-    y: call.Y ?? call.y,
+    tag: call.Code,
+    title: call.Title,
+    location: call.Street,
+    username: call.Name,
+    vehicle: call.Vehicle,
+    phone: call.Phone,
+    coords: call.Coords,
   });
 });
 
