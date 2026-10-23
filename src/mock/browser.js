@@ -5,6 +5,8 @@
  * O gate duplo mantém este módulo fora do bundle de produção e do CEF do jogo.
  */
 import isBrowser from "@utils/isBrowser";
+import notifyThemes from "./themes.json";
+import callThemes from "./callThemes.json";
 
 if (import.meta.env.DEV && isBrowser()) {
   const RESOURCE = "notify";
@@ -116,13 +118,17 @@ if (import.meta.env.DEV && isBrowser()) {
     Object.entries(ICON_COLORS).map(([image, color]) => [
       image,
       {
+        background: "#0f0f0fcc",
         border: color,
         title: color,
-        icon: { image },
-        progress: { color },
+        text: "#D1D1D1",
+        icon: { image, background: "transparent" },
+        progress: { color, background: "#0f0f0fcc" },
       },
     ]),
   );
+  // Espelha os presets de Config.Themes para conferir o visual real fora do jogo.
+  Object.assign(themes, notifyThemes);
 
   const send = (Action, Payload) =>
     window.postMessage({ Action, Payload }, "*");
@@ -136,8 +142,18 @@ if (import.meta.env.DEV && isBrowser()) {
     });
 
   let nextCallCode = 31;
-  const call = (payload = {}) =>
+  const preview = (options = {}) => {
+    const extra = { Position: "middle-right", Timer: 120000, ...options };
+    notify("amarelo", "Atenção", "Você entrou em uma área onde a circulação está restrita. Pedimos que se dirija a um local autorizado ou siga as orientações para garantir sua segurança e a de todos. Agradecemos pela compreensão.", extra);
+    notify("verde", "Pagamento recebido", "Você recebeu <b>R$ 2.500</b> pelo serviço concluído.", extra);
+    notify("vermelho", "Acesso negado", "Você não tem permissão para acessar este local.", { ...extra, Progress: "circle" });
+    notify("info", "Informação", "Seu veículo foi guardado na garagem.", { ...extra, Progress: "icon" });
+  };
+
+  const call = (payload = {}, theme = "default") =>
     send("Call", {
+      Theme: callThemes[theme] ?? callThemes.default,
+      Call: {
       Code: payload.Code ?? `10-${nextCallCode++}`,
       Title: payload.Title ?? "Roubo em andamento",
       Street: payload.Street ?? "Av. Vespucci, Downtown",
@@ -145,19 +161,83 @@ if (import.meta.env.DEV && isBrowser()) {
       Name: payload.Name,
       Vehicle: payload.Vehicle,
       Phone: payload.Phone,
+      Timer: payload.Timer,
+      Theme: payload.Theme,
+      },
       Total: payload.Total ?? 5,
     });
+
+  const previewCalls = () => {
+    call({ Title: "Roubo em andamento", Name: "Carlos Pereira", Vehicle: "Sultan RS preto", Phone: "555-0142" });
+    call({
+      Code: "10-50", Title: "Acidente de trânsito", Street: "Del Perro Freeway",
+      Theme: {
+        background: "linear-gradient(120deg, #282018f2, #111315f2)",
+        border: "linear-gradient(120deg, #fda84f, #fda84f22)",
+        tag: { background: "#fda84f18", color: "#fda84f" },
+        actions: { background: "#fda84f12", color: "#fda84f" },
+      },
+    });
+    call({
+      Code: "10-90", Title: "Solicitação de apoio para ocorrência com múltiplos veículos na rodovia",
+      Street: "Great Ocean Highway, próximo ao acesso de Chumash",
+      Theme: { border: "#a1a1aa", tag: { background: "#ffffff12", color: "#e4e4e7" } },
+    });
+    send("OpenCalls");
+  };
+
+  const stress = ({ notifications = 60, calls = 30, timer = 12000, history = false } = {}) => {
+    const count = (value) => Math.min(1000, Math.max(0, Math.floor(Number(value) || 0)));
+    for (let i = 0; i < Math.max(count(notifications), count(calls)); i++) {
+      if (i < count(notifications)) notify(["amarelo", "verde", "vermelho"][i % 3], `Aviso ${i + 1}`, i % 4 === 0
+        ? "Mensagem longa de teste para verificar a organização da pilha durante uma rajada de notificações. ".repeat(4)
+        : "Mensagem de teste da fila de notificações.", { Timer: timer, Progress: ["bar", "circle", "icon"][i % 3] });
+      if (i < count(calls)) {
+        const theme = ["default", "policia", "emergencia", "servico"][i % 4];
+        call({ Title: `Ocorrência ${i + 1} · ${theme}`, Name: "Pessoa de teste", Vehicle: "Sultan RS", Total: 10 }, theme);
+      }
+    }
+    if (history) send("OpenCalls");
+    console.log("[mock] stress enviado", { notifications: count(notifications), calls: count(calls), timer });
+  };
 
   window.nui = {
     send,
     notify,
+    preview,
     raw: (Payload) => send("Notify", Payload),
     vehicle: (state) => send("Vehicle", state),
     call,
+    previewCalls,
+    stress,
     openCalls: () => send("OpenCalls"),
   };
 
   const seed = () => {
+    printHelp();
+    if (new URLSearchParams(window.location.search).has("stress")) {
+      stress({ history: new URLSearchParams(window.location.search).has("history") });
+      return;
+    }
+    const vehicleState = new URLSearchParams(window.location.search).get("vehicle");
+    if (vehicleState) {
+      send("Vehicle", vehicleState);
+      return;
+    }
+    if (new URLSearchParams(window.location.search).has("review")) {
+      preview({ Position: "middle-left" });
+      previewCalls();
+      send("Vehicle", "locked");
+      return;
+    }
+    if (new URLSearchParams(window.location.search).has("calls")) {
+      previewCalls();
+      return;
+    }
+    if (new URLSearchParams(window.location.search).has("preview")) {
+      preview();
+      return;
+    }
     notify("verde", "Sucesso", "Mock do <b>notify</b> carregado.", {
       Position: "top-right",
       Progress: "bar",
@@ -185,13 +265,19 @@ if (import.meta.env.DEV && isBrowser()) {
       Name: "Ana Souza",
     });
 
+  };
+
+  const printHelp = () => {
     console.log(
       [
-        "%c[mock] Helpers de teste (window.nui):",
-        "  nui.notify('verde', 'Título', 'Mensagem')                  // toast",
+        "%c[mock] notify — helpers disponíveis em window.nui:",
+        "  nui.notify('verde', 'Título', 'Mensagem', { Timer: 60000, Progress: 'icon' }) // bar | circle | icon; aceita objeto de tema",
+        "  nui.preview()                                            // exemplos com gradientes e textos longos",
         "  nui.raw({ Title:'X', Message:'Y', Position:'top-left' })   // payload cru",
         "  nui.vehicle('locked')                                      // veículo",
-        "  nui.call({ Title:'', Street:'', Name:'', Phone:'' })       // chamado",
+        "  nui.call({ Title: 'Ocorrência' }, 'policia')               // default | policia | emergencia | servico",
+        "  nui.previewCalls()                                        // chamados com temas e textos longos",
+        "  nui.stress({ notifications: 60, calls: 30, timer: 12000 }) // rajada de teste",
         "  nui.openCalls()                                            // abre chamados",
         "  nui.send('Evento', { chave: 'valor' })                     // evento cru",
       ].join("\n"),

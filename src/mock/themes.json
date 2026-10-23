@@ -1,0 +1,197 @@
+{
+  "ilegal": {
+    "background": "linear-gradient(120deg, #231d30f2, #101216f2)",
+    "border": "linear-gradient(120deg, #b197fc80, #b197fc20)",
+    "icon": {
+      "background": "#b197fc0d",
+      "image": "ilegal"
+    },
+    "title": "#b197fc",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#b197fc"
+    }
+  },
+  "christmas": {
+    "background": "linear-gradient(120deg, #2b1c21f2, #101216f2)",
+    "border": "linear-gradient(120deg, #f18a8a80, #f18a8a20)",
+    "icon": {
+      "background": "#f18a8a0d",
+      "image": "christmas"
+    },
+    "title": "#f18a8a",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#f18a8a"
+    }
+  },
+  "halloween": {
+    "background": "linear-gradient(120deg, #2b2119f2, #101216f2)",
+    "border": "linear-gradient(120deg, #f5a35c80, #f5a35c20)",
+    "icon": {
+      "background": "#f5a35c0d",
+      "image": "halloween"
+    },
+    "title": "#f5a35c",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#f5a35c"
+    }
+  },
+  "server": {
+    "background": "linear-gradient(120deg, #231d30f2, #101216f2)",
+    "border": "linear-gradient(120deg, #b197fc80, #b197fc20)",
+    "icon": {
+      "background": "#b197fc0d",
+      "image": "server"
+    },
+    "title": "#b197fc",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#b197fc"
+    }
+  },
+  "amarelo": {
+    "background": "linear-gradient(120deg, #292218f2, #101216f2)",
+    "border": "linear-gradient(120deg, #fdb66b80, #fdb66b20)",
+    "icon": {
+      "background": "#fdb66b0d",
+      "image": "amarelo"
+    },
+    "title": "#fdb66b",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#fdb66b"
+    }
+  },
+  "verde": {
+    "background": "linear-gradient(120deg, #182821f2, #101216f2)",
+    "border": "linear-gradient(120deg, #65dba580, #65dba520)",
+    "icon": {
+      "background": "#65dba50d",
+      "image": "verde"
+    },
+    "title": "#65dba5",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#65dba5"
+    }
+  },
+  "vermelho": {
+    "background": "linear-gradient(120deg, #2b1c21f2, #101216f2)",
+    "border": "linear-gradient(120deg, #f5858580, #f5858520)",
+    "icon": {
+      "background": "#f585850d",
+      "image": "vermelho"
+    },
+    "title": "#f58585",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#f58585"
+    }
+  },
+  "fome": {
+    "background": "linear-gradient(120deg, #292218f2, #101216f2)",
+    "border": "linear-gradient(120deg, #fdb66b80, #fdb66b20)",
+    "icon": {
+      "background": "#fdb66b0d",
+      "image": "fome"
+    },
+    "title": "#fdb66b",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#fdb66b"
+    }
+  },
+  "sede": {
+    "background": "linear-gradient(120deg, #192431f2, #101216f2)",
+    "border": "linear-gradient(120deg, #80b8fb80, #80b8fb20)",
+    "icon": {
+      "background": "#80b8fb0d",
+      "image": "sede"
+    },
+    "title": "#80b8fb",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#80b8fb"
+    }
+  },
+  "default": {
+    "background": "linear-gradient(120deg, #202227f2, #101216f2)",
+    "border": "linear-gradient(120deg, #e4e4e780, #e4e4e720)",
+    "icon": {
+      "background": "#e4e4e70d",
+      "image": "default"
+    },
+    "title": "#e4e4e7",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#e4e4e7"
+    }
+  },
+  "sangue": {
+    "background": "linear-gradient(120deg, #2b1c21f2, #101216f2)",
+    "border": "linear-gradient(120deg, #f5858580, #f5858520)",
+    "icon": {
+      "background": "#f585850d",
+      "image": "sangue"
+    },
+    "title": "#f58585",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#f58585"
+    }
+  },
+  "policia": {
+    "background": "linear-gradient(120deg, #192431f2, #101216f2)",
+    "border": "linear-gradient(120deg, #80b8fb80, #80b8fb20)",
+    "icon": {
+      "background": "#80b8fb0d",
+      "image": "policia"
+    },
+    "title": "#80b8fb",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#80b8fb"
+    }
+  },
+  "dollar": {
+    "background": "linear-gradient(120deg, #182821f2, #101216f2)",
+    "border": "linear-gradient(120deg, #65dba580, #65dba520)",
+    "icon": {
+      "background": "#65dba50d",
+      "image": "dollar"
+    },
+    "title": "#65dba5",
+    "text": "#CDD0D7",
+    "bold": "#FFFFFF",
+    "progress": {
+      "background": "#ffffff12",
+      "color": "#65dba5"
+    }
+  }
+}

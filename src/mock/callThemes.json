@@ -1,0 +1,49 @@
+{
+  "default": {
+    "background": "linear-gradient(120deg, #191b20f2, #101216f2)",
+    "title": "#F4F4F5",
+    "text": "#B8BDC7"
+  },
+  "policia": {
+    "background": "linear-gradient(120deg, #172230f2, #101216f2)",
+    "border": "linear-gradient(120deg, #60a5fa99, #60a5fa22)",
+    "title": "#EFF6FF",
+    "text": "#BBC8D8",
+    "tag": {
+      "background": "#60a5fa18",
+      "color": "#93C5FD"
+    },
+    "actions": {
+      "background": "#60a5fa0d",
+      "color": "#93C5FD"
+    }
+  },
+  "emergencia": {
+    "background": "linear-gradient(120deg, #2b1b20f2, #101216f2)",
+    "border": "linear-gradient(120deg, #f8717199, #f8717122)",
+    "title": "#FFF1F2",
+    "text": "#D4BFC4",
+    "tag": {
+      "background": "#f8717118",
+      "color": "#FCA5A5"
+    },
+    "actions": {
+      "background": "#f871710d",
+      "color": "#FCA5A5"
+    }
+  },
+  "servico": {
+    "background": "linear-gradient(120deg, #292218f2, #101216f2)",
+    "border": "linear-gradient(120deg, #fda84f99, #fda84f22)",
+    "title": "#FFF7ED",
+    "text": "#D3C6B7",
+    "tag": {
+      "background": "#fda84f18",
+      "color": "#FDBA74"
+    },
+    "actions": {
+      "background": "#fda84f0d",
+      "color": "#FDBA74"
+    }
+  }
+}

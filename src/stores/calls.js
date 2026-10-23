@@ -1,13 +1,12 @@
 import { computed, reactive } from "vue";
 import fetchNui from "@utils/fetchNui";
+import { toasts as activeToasts, enqueueToast, removeToasts } from "@stores/notifications";
 
 const pad = (value) => String(value).padStart(2, "0");
-
 const state = reactive({
   display: false,
   id: 0,
   total: 5,
-  toasts: [],
   calls: [],
   grayscale: false,
   theme: {
@@ -18,6 +17,10 @@ const state = reactive({
   },
 });
 
+Object.defineProperty(state, "toasts", {
+  get: () => activeToasts.filter((toast) => toast.type === "call"),
+});
+
 const styles = computed(() =>
   Object.fromEntries(
     Object.entries(state.theme).map(([name, value]) => [`--${name}`, value]),
@@ -26,7 +29,10 @@ const styles = computed(() =>
 
 export const callSettings = Object.assign(state, {
   styles,
-  create({ tag, title, username, vehicle, location, phone, coords, timeout }) {
+  clearPopups() {
+    removeToasts((toast) => toast.type === "call");
+  },
+  create({ tag, title, username, vehicle, location, phone, coords, timeout, theme, overrides }) {
     const now = new Date();
     const call = {
       tag,
@@ -36,20 +42,23 @@ export const callSettings = Object.assign(state, {
       location,
       phone,
       coords,
+      theme: {
+        ...(theme && typeof theme === "object" ? theme : {}),
+        ...(overrides && typeof overrides === "object" ? overrides : {}),
+        tag: { ...theme?.tag, ...overrides?.tag },
+        actions: { ...theme?.actions, ...overrides?.actions },
+      },
       time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
-      timeout: (timeout ?? 10000) + 50,
+      timeout: Number.isFinite(timeout) && timeout > 0 ? Math.min(timeout, 3600000) : 10000,
       id: state.id++,
     };
 
-    if (state.calls.length >= state.total) state.calls.pop();
     state.calls.unshift(call);
+    const removed = new Set(state.calls.splice(state.total).map((item) => item.id));
+    removeToasts((toast) => toast.type === "call" && removed.has(toast.callId));
 
     if (!state.display) {
-      state.toasts.unshift(call);
-      setTimeout(() => {
-        const index = state.toasts.indexOf(call);
-        if (index > -1) state.toasts.splice(index, 1);
-      }, (timeout ?? 10000) + 100);
+      enqueueToast({ ...call, id: `call-${call.id}`, callId: call.id, type: "call", position: "middle-right" });
     }
   },
   waypoint(coords) {
@@ -65,3 +74,5 @@ export const callSettings = Object.assign(state, {
     state.display = false;
   },
 });
+
+if (import.meta.hot) import.meta.hot.dispose(() => callSettings.clearPopups());
