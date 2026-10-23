@@ -142,7 +142,7 @@ useNuiEvent("Vehicle", (state) => {
           '--bold': toast.theme.bold,
           '--progress-background': toast.theme.progress.background,
           '--progress-color': toast.theme.progress.color,
-          '--icon-size': toast.theme.icon.size,
+          '--icon-size': toast.theme.icon.size || 24,
           '--timeout': `${toast.timeout}ms`,
         }"
       >
@@ -192,7 +192,7 @@ useNuiEvent("Vehicle", (state) => {
           }"
         >
           <div
-            class="relative rounded-md flex items-center justify-center notification-icon"
+            class="relative shrink-0 rounded-md flex items-center justify-center notification-icon"
             :style="{ width: 'var(--icon-size)', height: 'var(--icon-size)' }"
           >
             <img
@@ -200,7 +200,7 @@ useNuiEvent("Vehicle", (state) => {
               class="size-full object-contain object-center"
             />
           </div>
-          <div>
+          <div class="min-w-0 flex-1">
             <h1
               v-if="toast.title"
               class="font-medium text-[var(--title)]"
