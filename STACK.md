@@ -7,6 +7,10 @@ usam `middle-right`, com a configuração padrão há uma única coluna à direi
 com até cinco cards somando os dois tipos. VehicleLock continua separado,
 substituindo o aviso anterior no rodapé.
 
+A notify define `SetNuiZindex(99998)` ao iniciar o resource, ficando acima da
+HUD durante o jogo. A margem lateral padrão continua em `1.5rem`, sem reservar
+posição fixa para os indicadores personalizáveis da HUD.
+
 Os popups de chamados mostram código, horário, título e local de forma compacta.
 Nome, veículo e ações ficam na consulta pelo F2. O histórico mantém o `Total`
 enviado pelo client (atualmente 10; frontend aceita de 1 a 100).

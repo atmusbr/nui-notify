@@ -32,12 +32,12 @@ const justifyClass = (position) =>
     :class="['absolute size-full flex flex-col gap-3 z-[999] py-6 pointer-events-none', justifyClass(position)]">
     <li v-for="toast in items.filter((item) => item.position === position)" :key="toast.id"
       class="flex flex-col w-full px-6" :class="alignClass(position)"
-      :style="position.endsWith('right') ? { paddingRight: 'calc(1.5rem + var(--notification-right-space, 0rem))' } : {}">
+      :style="position.endsWith('right') ? { paddingRight: 'calc(var(--notification-right-inset, 1.5rem) + var(--notification-right-space, 0rem))' } : {}">
       <slot :toast="toast" />
     </li>
     <li v-if="pending.some((item) => item.position === position)" :key="`pending-${position}`"
       class="flex flex-col w-full px-6" :class="alignClass(position)"
-      :style="position.endsWith('right') ? { paddingRight: 'calc(1.5rem + var(--notification-right-space, 0rem))' } : {}">
+      :style="position.endsWith('right') ? { paddingRight: 'calc(var(--notification-right-inset, 1.5rem) + var(--notification-right-space, 0rem))' } : {}">
       <span class="notification-queue-count">+{{ pending.filter((item) => item.position === position).length }} na fila</span>
     </li>
   </TransitionGroup>

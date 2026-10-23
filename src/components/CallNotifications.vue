@@ -53,7 +53,7 @@ onBeforeUnmount(() => document.removeEventListener("keydown", handleKeydown));
     <div
       ref="viewport"
       :class="[
-        'call-viewport absolute inset-y-10 right-6 w-80 max-w-[calc(100%-3rem)] overflow-hidden pr-1 scrollbar-hide',
+        'call-viewport absolute inset-y-10 w-80 overflow-hidden pr-1 scrollbar-hide',
         {
           'overflow-y-auto pointer-events-auto': callSettings.display,
         },
@@ -78,7 +78,12 @@ onBeforeUnmount(() => document.removeEventListener("keydown", handleKeydown));
 </template>
 
 <style scoped>
-.call-viewport { display: flex; flex-direction: column; }
+.call-viewport {
+  display: flex;
+  flex-direction: column;
+  right: var(--notification-right-inset, 1.5rem);
+  max-width: calc(100% - var(--notification-right-inset, 1.5rem) - 1.5rem);
+}
 .call-list { flex-shrink: 0; margin-block: auto; }
 .call-fade-enter-active,
 .call-fade-leave-active {
